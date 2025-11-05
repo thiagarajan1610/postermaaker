@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Poster Maker Pro — Template + Photo + Multilingual Name</title>
+  <style>
+    :root{
+      --bg:#0b0f1c; --card:#101833; --ink:#e8ecff; --muted:#9fb0ff;
+      --accent:#00d08a; --line:#283366; --line2:#3a4581;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#0b0f1c,#0d1430);color:var(--ink);
+      font-family:system-ui,Segoe UI,Roboto,Inter,'Noto Sans','Noto Sans Tamil',Arial,sans-serif}
+    header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+    header h1{font-size:18px;margin:0}
+    .chip{border:1px solid var(--line2);border-radius:999px;padding:4px 10px;color:var(--muted);font-size:12px}
+    main{display:grid;grid-template-columns:380px 1fr;gap:16px;padding:16px;min-height:calc(100vh - 56px)}
+    aside{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;display:grid;place-items:center}
+    #stageWrap{width:min(95vw,1100px);height:min(95vw,1100px);aspect-ratio:1/1}
+    .field{display:flex;flex-direction:column;gap:6px}
+    label{font-size:13px;color:var(--muted)}
+    input,select,button{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line2);
+      background:#0f1537;color:var(--ink)}
+    input[type="range"]{accent-color:#8eb2ff}
+    input[type="color"]{padding:0;height:40px}
+    .row{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{cursor:pointer}
+    .btn.primary{background:var(--accent);border-color:#05b579;color:#062017;font-weight:700}
+    .btn.ghost{background:#0e1434}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+    .hint{color:var(--muted);font-size:12px;opacity:.9}
+    .groupTitle{margin:8px 0 0 0;font-size:13px;color:#b8c4ff;border-top:1px dashed var(--line2);padding-top:8px}
+    .kbd{padding:2px 6px;border:1px solid var(--line2);border-radius:6px;background:#0c1230;color:#bcd2ff;font-size:12px}
+    .divider{height:1px;background:var(--line);margin:6px 0}
+    .toggle{display:flex;gap:8px;align-items:center}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Poster Maker Pro</h1>
+  <span class="chip">Creative Editor · Client‑side</span>
+  <span class="chip">Drag sides/corners to shape the frame</span>
+  <span class="chip">Scroll to zoom · Drag to move</span>
+</header>
+
+<main>
+  <aside>
+    <div class="field">
+      <label><b>1) Upload Template PNG/JPG (Background)</b></label>
+      <div class="row">
+        <input id="templateFile" type="file" accept="image/png,image/jpeg"/>
+        <button id="useDefault" class="btn ghost">Use Default</button>
+        <button id="clearTemplate" class="btn ghost">Clear</button>
+      </div>
+      <div class="hint">If your PNG has transparency, export will automatically place <b>white background</b>.</div>
+    </div>
+
+    <div class="field">
+      <label><b>2) Upload Photo</b></label>
+      <div class="row">
+        <input id="photoFile" type="file" accept="image/*"/>
+        <button id="autoFit" class="btn ghost">Auto‑Fit</button>
+        <button id="resetPhoto" class="btn ghost">Reset</button>
+      </div>
+      <div class="toolbar">
+        <button id="pLeft"  class="btn ghost">←</button>
+        <button id="pRight" class="btn ghost">→</button>
+        <button id="pUp"    class="btn ghost">↑</button>
+        <button id="pDown"  class="btn ghost">↓</button>
+        <button id="zoomIn"  class="btn ghost">Zoom +</button>
+        <button id="zoomOut" class="btn ghost">Zoom −</button>
+        <span>Rotate <span id="rotVal">0</span>°</span><input id="pRotate" type="range" min="-180" max="180" value="0" style="width:140px"/>
+      </div>
+    </div>
+
+    <div class="field">
+      <label><b>3) Frame Shape (drag handles on canvas)</b></label>
+      <div class="row">
+        <select id="shapeType">
+          <option value="ellipse">Ellipse / Oval</option>
+          <option value="rounded">Rounded Rectangle</option>
+          <option value="rect">Rectangle</option>
+        </select>
+        <label class="toggle"><input id="showGuides" type="checkbox" checked/> show guides</label>
+        <label class="toggle"><input id="snap" type="checkbox" checked/> snap to 5 px</label>
+      </div>
+      <div class="hint">Drag the <b>blue corners/sides</b> or the <b>center dot</b>. Use <span class="kbd">Shift</span> to keep square.</div>
+    </div>
+
+    <div class="field">
+      <label><b>4) Name Text (Multilingual, draggable)</b></label>
+      <input id="nameInput" type="text" value="உங்கள் பெயர் / Your Name"/>
+      <div class="row">
+        <select id="fontFamily">
+          <option value="Noto Sans">Noto Sans</option>
+          <option value="Noto Serif">Noto Serif</option>
+          <option value="Inter">Inter</option>
+          <option value="Poppins">Poppins</option>
+        </select>
+        <input id="fontSize" type="number" value="80" min="14" max="200"/>
+        <input id="textWidth" type="number" value="1400"/>
+      </div>
+      <div class="toolbar">
+        <button id="tLeft"  class="btn ghost">←</button>
+        <button id="tRight" class="btn ghost">→</button>
+        <button id="tUp"    class="btn ghost">↑</button>
+        <button id="tDown"  class="btn ghost">↓</button>
+        <button id="tBigger" class="btn ghost">A+</button>
+        <button id="tSmaller" class="btn ghost">A−</button>
+        <button id="tRotateLeft" class="btn ghost">⟲</button>
+        <button id="tRotateRight" class="btn ghost">⟳</button>
+      </div>
+      <div class="row">
+        <input id="fillColor" type="color" value="#101010"/>
+        <input id="strokeColor" type="color" value="#ffffff"/>
+        <input id="strokeWidth" type="number" value="4" min="0"/>
+        <select id="align">
+          <option value="center">center</option>
+          <option value="left">left</option>
+          <option value="right">right</option>
+        </select>
+      </div>
+      <div class="hint">Drag the text directly on canvas; it supports Tamil, Hindi, and other Indian scripts (Unicode).</div>
+    </div>
+
+    <div class="field">
+      <label><b>5) Export</b></label>
+      <div class="row">
+        <select id="pixelRatio">
+          <option value="1">1×</option>
+          <option value="2" selected>2×</option>
+          <option value="3">3×</option>
+          <option value="4">4×</option>
+        </select>
+        <select id="fmt">
+          <option value="image/png" selected>PNG</option>
+          <option value="image/jpeg">JPG</option>
+          <option value="image/webp">WEBP</option>
+        </select>
+        <button id="download" class="btn primary">Download Poster</button>
+      </div>
+      <div class="hint">White background is auto-added under transparent areas.</div>
+    </div>
+  </aside>
+
+  <section class="panel">
+    <div id="stageWrap"></div>
+  </section>
+</main>
+
+<!-- Konva -->
+<script src="https://unpkg.com/konva@9/konva.min.js"></script>
+<script>
+  // === Stage setup (virtual 2000×2000) ===
+  const SIZE = { w: 2000, h: 2000 };
+  const wrap = document.getElementById('stageWrap');
+  const stage = new Konva.Stage({ container: 'stageWrap', width: SIZE.w, height: SIZE.h });
+  const bgLayer = new Konva.Layer();     // white background + template
+  const editLayer = new Konva.Layer();   // mask guides + photo + text
+  stage.add(bgLayer);
+  stage.add(editLayer);
+
+  // responsive scale to fit container
+  function fit() {
+    const s = wrap.clientWidth / SIZE.w;
+    stage.width(SIZE.w * s);
+    stage.height(SIZE.h * s);
+    stage.scale({x:s, y:s});
+    stage.draw();
+  }
+  window.addEventListener('resize', fit); fit();
+
+  // === White background (always present) ===
+  const whiteRect = new Konva.Rect({ x:0, y:0, width:SIZE.w, height:SIZE.h, fill:'#ffffff' });
+  bgLayer.add(whiteRect);
+
+  // === Template image ===
+  const templateNode = new Konva.Image({ x:0, y:0, width:SIZE.w, height:SIZE.h });
+  bgLayer.add(templateNode);
+
+  // === Photo + masked group ===
+  const maskGroup = new Konva.Group();
+  editLayer.add(maskGroup);
+  const photoNode = new Konva.Image({ draggable:true });
+  maskGroup.add(photoNode);
+
+  // === Name text ===
+  const nameNode = new Konva.Text({
+    text:'உங்கள் பெயர் / Your Name', x:300, y:1680, width:1400, align:'center',
+    fontFamily:'Noto Sans', fontSize:80, fill:'#101010', stroke:'#ffffff', strokeWidth:4, draggable:true
+  });
+  editLayer.add(nameNode);
+
+  // ======= Frame guides with draggable handles =======
+  let frame = { x:560, y:930, w:900, h:900, r:120, rot:0, type:'ellipse' };
+
+  // side lines + corner handles + center handle
+  const guideGroup = new Konva.Group({ listening:true });
+  editLayer.add(guideGroup);
+
+  const sideColor = '#77a2ff', cornerColor = '#5dd9b6';
+  const sides = {
+    top: new Konva.Line({ points:[], stroke:sideColor, strokeWidth:2, dash:[8,5] }),
+    right: new Konva.Line({ points:[], stroke:sideColor, strokeWidth:2, dash:[8,5] }),
+    bottom: new Konva.Line({ points:[], stroke:sideColor, strokeWidth:2, dash:[8,5] }),
+    left: new Konva.Line({ points:[], stroke:sideColor, strokeWidth:2, dash:[8,5] })
+  };
+  Object.values(sides).forEach(s => guideGroup.add(s));
+
+  function makeHandle(color){
+    return new Konva.Circle({ radius:14, fill:color, stroke:'#0b0f1c', strokeWidth:2, draggable:true, dragOnTop:true });
+  }
+  const handles = {
+    tl: makeHandle(cornerColor), tr: makeHandle(cornerColor),
+    br: makeHandle(cornerColor), bl: makeHandle(cornerColor),
+    tm: makeHandle(sideColor), bm: makeHandle(sideColor),
+    ml: makeHandle(sideColor), mr: makeHandle(sideColor),
+    center: makeHandle('#ffd166')
+  };
+  Object.values(handles).forEach(h => guideGroup.add(h));
+
+  // rotation handle
+  const rotHandle = new Konva.Circle({ radius:12, fill:'#ff9f1c', stroke:'#0b0f1c', strokeWidth:2, draggable:true });
+  guideGroup.add(rotHandle);
+  const rotLine = new Konva.Line({ points:[], stroke:'#ff9f1c', strokeWidth:2 });
+  guideGroup.add(rotLine);
+
+  function updateGuides(){
+    // compute corners considering rotation
+    const cx = frame.x + frame.w/2, cy = frame.y + frame.h/2;
+    const cos = Math.cos(frame.rot * Math.PI/180), sin = Math.sin(frame.rot * Math.PI/180);
+    function rot(x,y){
+      const dx = x - cx, dy = y - cy;
+      return { x: cx + dx*cos - dy*sin, y: cy + dx*sin + dy*cos };
+    }
+    const TL = rot(frame.x, frame.y);
+    const TR = rot(frame.x + frame.w, frame.y);
+    const BR = rot(frame.x + frame.w, frame.y + frame.h);
+    const BL = rot(frame.x, frame.y + frame.h);
+    // sides midpoints
+    const TM = rot(frame.x + frame.w/2, frame.y);
+    const BM = rot(frame.x + frame.w/2, frame.y + frame.h);
+    const ML = rot(frame.x, frame.y + frame.h/2);
+    const MR = rot(frame.x + frame.w, frame.y + frame.h/2);
+
+    sides.top.points([TL.x, TL.y, TR.x, TR.y]);
+    sides.right.points([TR.x, TR.y, BR.x, BR.y]);
+    sides.bottom.points([BR.x, BR.y, BL.x, BL.y]);
+    sides.left.points([BL.x, BL.y, TL.x, TL.y]);
+
+    handles.tl.position(TL); handles.tr.position(TR);
+    handles.br.position(BR); handles.bl.position(BL);
+    handles.tm.position(TM); handles.bm.position(BM);
+    handles.ml.position(ML); handles.mr.position(MR);
+    handles.center.position({x:cx, y:cy});
+
+    // rotation handle 80px above top midpoint
+    const off = 80;
+    const rPos = rot(frame.x + frame.w/2, frame.y - off);
+    rotHandle.position(rPos);
+    rotLine.points([TM.x, TM.y, rPos.x, rPos.y]);
+
+    applyClip();
+    editLayer.batchDraw();
+  }
+
+  // apply clip mask
+  function applyClip(){
+    maskGroup.clipFunc((ctx)=>{
+      ctx.save();
+      ctx.translate(frame.x + frame.w/2, frame.y + frame.h/2);
+      ctx.rotate(frame.rot * Math.PI/180);
+      ctx.beginPath();
+      if (frame.type === 'ellipse'){
+        ctx.ellipse(0,0, frame.w/2, frame.h/2, 0, 0, Math.PI*2);
+      } else if (frame.type === 'rounded'){
+        roundedRect(ctx, -frame.w/2, -frame.h/2, frame.w, frame.h, Math.min(frame.r, frame.w/2, frame.h/2));
+      } else {
+        ctx.rect(-frame.w/2, -frame.h/2, frame.w, frame.h);
+      }
+      ctx.closePath(); ctx.restore();
+    });
+  }
+  function roundedRect(ctx, x, y, w, h, r){
+    const rr = Math.min(r, w/2, h/2);
+    ctx.moveTo(x+rr, y);
+    ctx.arcTo(x+w, y, x+w, y+h, rr);
+    ctx.arcTo(x+w, y+h, x, y+h, rr);
+    ctx.arcTo(x, y+h, x, y, rr);
+    ctx.arcTo(x, y, x+w, y, rr);
+  }
+
+  // snapping
+  function snap(value){ return (document.getElementById('snap').checked) ? Math.round(value/5)*5 : value; }
+
+  // drag behavior for handles
+  function bindHandle(handle, cb){
+    handle.on('dragmove', (e)=>{
+      const p = e.target.position();
+      cb(p.x, p.y, e);
+      updateGuides();
+    });
+    handle.on('dragend', ()=>{ updateGuides(); });
+  }
+
+  // math inverse rotation to map a world point into unrotated frame space
+  function invRotate(px, py){
+    const cx = frame.x + frame.w/2, cy = frame.y + frame.h/2;
+    const cos = Math.cos(-frame.rot * Math.PI/180), sin = Math.sin(-frame.rot * Math.PI/180);
+    const dx = px - cx, dy = py - cy;
+    return { x: cx + dx*cos - dy*sin, y: cy + dx*sin + dy*cos };
+  }
+
+  // corners change x/y/w/h
+  bindHandle(handles.tl, (x,y,ev)=>{
+    const p = invRotate(x,y);
+    const right = frame.x + frame.w;
+    const bottom = frame.y + frame.h;
+    frame.x = snap(Math.min(p.x, right-10));
+    frame.y = snap(Math.min(p.y, bottom-10));
+    frame.w = snap(right - frame.x);
+    frame.h = snap(bottom - frame.y);
+    if (ev.evt.shiftKey){ const s = Math.min(frame.w, frame.h); frame.w = frame.h = s; }
+  });
+  bindHandle(handles.tr, (x,y,ev)=>{
+    const p = invRotate(x,y);
+    const bottom = frame.y + frame.h;
+    frame.w = snap(Math.max(10, p.x - frame.x));
+    frame.y = snap(Math.min(p.y, bottom-10));
+    frame.h = snap(bottom - frame.y);
+    if (ev.evt.shiftKey){ const s = Math.min(frame.w, frame.h); frame.w = frame.h = s; }
+  });
+  bindHandle(handles.br, (x,y,ev)=>{
+    const p = invRotate(x,y);
+    frame.w = snap(Math.max(10, p.x - frame.x));
+    frame.h = snap(Math.max(10, p.y - frame.y));
+    if (ev.evt.shiftKey){ const s = Math.min(frame.w, frame.h); frame.w = frame.h = s; }
+  });
+  bindHandle(handles.bl, (x,y,ev)=>{
+    const p = invRotate(x,y);
+    const right = frame.x + frame.w;
+    frame.x = snap(Math.min(p.x, right-10));
+    frame.w = snap(right - frame.x);
+    frame.h = snap(Math.max(10, p.y - frame.y));
+    if (ev.evt.shiftKey){ const s = Math.min(frame.w, frame.h); frame.x = frame.x + (frame.w - s); frame.w = s; frame.h = s; }
+  });
+  // sides adjust one dimension
+  bindHandle(handles.tm, (x,y)=>{
+    const p = invRotate(x,y);
+    const bottom = frame.y + frame.h;
+    frame.y = snap(Math.min(p.y, bottom-10));
+    frame.h = snap(bottom - frame.y);
+  });
+  bindHandle(handles.bm, (x,y)=>{
+    const p = invRotate(x,y);
+    frame.h = snap(Math.max(10, p.y - frame.y));
+  });
+  bindHandle(handles.ml, (x,y)=>{
+    const p = invRotate(x,y);
+    const right = frame.x + frame.w;
+    frame.x = snap(Math.min(p.x, right-10));
+    frame.w = snap(right - frame.x);
+  });
+  bindHandle(handles.mr, (x,y)=>{
+    const p = invRotate(x,y);
+    frame.w = snap(Math.max(10, p.x - frame.x));
+  });
+  // center moves frame
+  bindHandle(handles.center, (x,y)=>{
+    const p = invRotate(x,y);
+    // maintain center by delta
+    const cx = frame.x + frame.w/2, cy = frame.y + frame.h/2;
+    const pc = invRotate(x,y);
+    const dx = snap(pc.x - cx);
+    const dy = snap(pc.y - cy);
+    frame.x += dx; frame.y += dy;
+  });
+
+  // rotation handle
+  rotHandle.on('dragmove', (e)=>{
+    const tm = handles.tm.position();
+    const rp = e.target.position();
+    const angle = Math.atan2(rp.y - tm.y, rp.x - tm.x) - Math.PI/2;
+    frame.rot = Math.round(angle * 180/Math.PI);
+    document.getElementById('pRotate').value = frame.rot;
+    document.getElementById('rotVal').textContent = frame.rot;
+    updateGuides();
+  });
+
+  // shape type & guide visibility
+  document.getElementById('shapeType').addEventListener('change', (e)=>{ frame.type = e.target.value; updateGuides(); });
+  document.getElementById('showGuides').addEventListener('change', (e)=>{ guideGroup.visible(e.target.checked); editLayer.draw(); });
+
+  // === Photo interactions ===
+  stage.on('wheel', (e)=>{
+    if (!photoNode.image()) return;
+    e.evt.preventDefault();
+    const old = photoNode.scaleX() || 1;
+    const s = e.evt.deltaY > 0 ? old/1.05 : old*1.05;
+    photoNode.scale({x:s, y:s});
+    editLayer.batchDraw();
+  });
+  document.getElementById('pRotate').addEventListener('input', (e)=>{
+    const v = parseInt(e.target.value||0); photoNode.rotation(v);
+    document.getElementById('rotVal').textContent = v;
+    editLayer.batchDraw();
+  });
+  document.getElementById('zoomIn').onclick = ()=>{ const s=(photoNode.scaleX()||1)*1.1; photoNode.scale({x:s,y:s}); editLayer.batchDraw(); };
+  document.getElementById('zoomOut').onclick = ()=>{ const s=(photoNode.scaleX()||1)/1.1; photoNode.scale({x:s,y:s}); editLayer.batchDraw(); };
+  const step=20;
+  document.getElementById('pLeft').onclick = ()=>{ photoNode.x(photoNode.x()-step); editLayer.draw(); };
+  document.getElementById('pRight').onclick= ()=>{ photoNode.x(photoNode.x()+step); editLayer.draw(); };
+  document.getElementById('pUp').onclick   = ()=>{ photoNode.y(photoNode.y()-step); editLayer.draw(); };
+  document.getElementById('pDown').onclick = ()=>{ photoNode.y(photoNode.y()+step); editLayer.draw(); };
+
+  document.getElementById('autoFit').onclick = ()=> autoFitPhoto();
+  document.getElementById('resetPhoto').onclick = ()=>{ photoNode.rotation(0); document.getElementById('pRotate').value=0; document.getElementById('rotVal').textContent='0'; centerPhoto(); };
+
+  function centerPhoto(){
+    if (!photoNode.image()) return;
+    photoNode.position({ x: frame.x + frame.w/2, y: frame.y + frame.h/2 });
+    editLayer.draw();
+  }
+  function autoFitPhoto(){
+    if (!photoNode.image()) return;
+    const img = photoNode.image();
+    const sx = frame.w / img.width;
+    const sy = frame.h / img.height;
+    const s = Math.max(sx, sy) * 1.05;
+    photoNode.scale({x:s, y:s});
+    centerPhoto();
+  }
+
+  // === Name text controls ===
+  const nameInput = document.getElementById('nameInput');
+  const fontFamily = document.getElementById('fontFamily');
+  const fontSize = document.getElementById('fontSize');
+  const textWidth = document.getElementById('textWidth');
+  const fillColor = document.getElementById('fillColor');
+  const strokeColor = document.getElementById('strokeColor');
+  const strokeWidth = document.getElementById('strokeWidth');
+  const align = document.getElementById('align');
+
+  function updateText(){
+    nameNode.text(nameInput.value);
+    nameNode.fontFamily(fontFamily.value);
+    nameNode.fontSize(parseInt(fontSize.value||80));
+    nameNode.width(parseInt(textWidth.value||1400));
+    nameNode.fill(fillColor.value);
+    nameNode.stroke(strokeColor.value);
+    nameNode.strokeWidth(parseInt(strokeWidth.value||0));
+    nameNode.align(align.value);
+    editLayer.draw();
+  }
+  [nameInput,fontFamily,fontSize,textWidth,fillColor,strokeColor,strokeWidth,align].forEach(el=> el.addEventListener('input', updateText));
+  document.getElementById('tLeft').onclick = ()=>{ nameNode.x(nameNode.x()-step); editLayer.draw(); };
+  document.getElementById('tRight').onclick= ()=>{ nameNode.x(nameNode.x()+step); editLayer.draw(); };
+  document.getElementById('tUp').onclick   = ()=>{ nameNode.y(nameNode.y()-step); editLayer.draw(); };
+  document.getElementById('tDown').onclick = ()=>{ nameNode.y(nameNode.y()+step); editLayer.draw(); };
+  document.getElementById('tBigger').onclick= ()=>{ nameNode.fontSize(nameNode.fontSize()+2); editLayer.draw(); };
+  document.getElementById('tSmaller').onclick= ()=>{ nameNode.fontSize(Math.max(8,nameNode.fontSize()-2)); editLayer.draw(); };
+  document.getElementById('tRotateLeft').onclick = ()=>{ nameNode.rotation(nameNode.rotation()-2); editLayer.draw(); };
+  document.getElementById('tRotateRight').onclick= ()=>{ nameNode.rotation(nameNode.rotation()+2); editLayer.draw(); };
+
+  // === File loading ===
+  function loadImageFromFile(file, cb){
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = ()=>{ URL.revokeObjectURL(url); cb(img); };
+    img.src = url;
+  }
+  document.getElementById('templateFile').addEventListener('change', (e)=>{
+    const f = e.target.files?.[0]; if(!f) return;
+    loadImageFromFile(f, (img)=>{ templateNode.image(img); bgLayer.draw(); });
+  });
+  document.getElementById('photoFile').addEventListener('change', (e)=>{
+    const f = e.target.files?.[0]; if(!f) return;
+    loadImageFromFile(f, (img)=>{ photoNode.image(img); autoFitPhoto(); });
+  });
+  document.getElementById('useDefault').onclick = ()=>{
+    // generate a simple default template
+    const c = document.createElement('canvas'); c.width = SIZE.w; c.height = SIZE.h;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0,0,0, SIZE.h);
+    g.addColorStop(0,'#fff9f3'); g.addColorStop(1,'#ffe0bb');
+    ctx.fillStyle = g; ctx.fillRect(0,0,SIZE.w,SIZE.h);
+    ctx.fillStyle = 'rgba(0,0,0,0.05)'; ctx.fillRect(0,0,SIZE.w,220);
+    const img = new Image(); img.onload = ()=>{ templateNode.image(img); bgLayer.draw(); };
+    img.src = c.toDataURL('image/png');
+  };
+  document.getElementById('clearTemplate').onclick = ()=>{ templateNode.image(null); bgLayer.draw(); };
+
+  // === Export with white background ===
+  document.getElementById('download').onclick = ()=>{
+    const pr = parseInt(document.getElementById('pixelRatio').value||2);
+    const fmt = document.getElementById('fmt').value;
+    // Hide guides for export
+    const show = document.getElementById('showGuides').checked;
+    guideGroup.visible(false);
+    editLayer.draw();
+    const uri = stage.toDataURL({ pixelRatio: pr, mimeType: fmt });
+    guideGroup.visible(show);
+    editLayer.draw();
+    const a = document.createElement('a');
+    a.href = uri; a.download = 'poster_'+Date.now()+ (fmt==='image/png'?'.png':fmt==='image/jpeg'?'.jpg':'.webp');
+    a.click();
+  };
+
+  // === Sync UI for shape type initially ===
+  document.getElementById('shapeType').value = frame.type;
+
+  // === Keep photo on top of background but under guides/text ===
+  maskGroup.moveToBottom();
+
+  // === Initial draw ===
+  function init(){
+    applyClip(); updateGuides(); updateText();
+  }
+  init();
+</script>
+</body>
+</html>
